@@ -1,10 +1,11 @@
 import json
+import datetime
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 # from django.template import loader
-from .models import User
+from .models import User, Note
 
 # from django.contrib.auth import get_user_model
 # User = get_user_model()
@@ -21,10 +22,12 @@ def index(request):
 
     if(not user_id or not username):
         return redirect("login")
-        
+
+    notes=Note.objects.all()
     return render(request, "todos/index.html", {
         "username": username,
-        "user_id": user_id
+        "user_id": user_id,
+        "notes": notes
     })
 
 @require_GET
@@ -59,3 +62,17 @@ def new_user(request):
             return JsonResponse({"success": True}, status=201)
             
         return JsonResponse({"success": False}, status=400)
+
+def note(request):
+    if request.method == "POST":
+        try:
+            note = request.POST.get("note")
+            user = User.objects.get(id=request.session.get("user_id"))
+            if not user:
+                raise Exception("Not authenticated")
+            Note.objects.create(note=note, owner=user, created_at=datetime.datetime.now())
+            return redirect("index")
+        except:
+            return render(request, "todos/error.html", {"message": "Note creation failed"})
+    if request.method == "DELETE":
+        print("hello")
