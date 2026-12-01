@@ -19,6 +19,9 @@ def index(request):
     user_id = request.session.get("user_id")
     username = request.session.get("username")
 
+    if(not user_id or not username):
+        return redirect("login")
+        
     return render(request, "todos/index.html", {
         "username": username,
         "user_id": user_id
