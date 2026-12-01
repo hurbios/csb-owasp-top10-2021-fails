@@ -1,6 +1,6 @@
 import json
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 # from django.template import loader
@@ -16,29 +16,32 @@ from .models import User
 
 @require_GET
 def index(request):
-    user1 = User.objects.all()
-    if user1:
-        return HttpResponse(f"Hello, {user1[0].username}!")
+    user_id = request.session.get("user_id")
+    username = request.session.get("username")
 
-    return HttpResponse("Hello, world!")
+    return render(request, "todos/index.html", {
+        "username": username,
+        "user_id": user_id
+    })
+
+@require_GET
+def logout(request):
+    request.session.flush()
+    return redirect("index")
     
 
 def login(request):
-    # template = loader.get_template('todos/login.html')
-    # context = {'latest_question_list': latest_question_list}
-    # return HttpResponse(template.render(context, request))
     if request.method == "GET":
         context = {}
         return render(request, 'todos/login.html', context)
     if request.method == "POST":
-        # print(request.POST.get("username"))
-        # print(request)
-        # data = json.loads(request.body)
         username = request.POST.get("username")
         password = request.POST.get("password")
-        user = User.objects.get(username=username, id=1)
-        if(user and user.password == password):
-            return JsonResponse({"success": True}, status=200)
+        user = User.objects.get(username=username)
+        if (user and user.password == password):
+            request.session["user_id"] = user.id
+            request.session["username"] = user.username
+            return redirect("index")
         return JsonResponse({"success": False}, status=400)
 
 def new_user(request):
@@ -48,12 +51,8 @@ def new_user(request):
         data = json.loads(request.body)
         username = data.get("username")
         password = data.get("password")
-        print(username, password)
-        if(username == "asdf" and password == "a"):
-            User.objects.create(
-                username = username,
-                password = password
-            )
+        if(username and password):
+            User.objects.create(username = username, password = password)
             return JsonResponse({"success": True}, status=201)
             
         return JsonResponse({"success": False}, status=400)
