@@ -22,7 +22,7 @@ def index(request):
     if(not user_id or not username):
         return redirect("login")
 
-    notes=Note.objects.all()
+    notes=Note.objects.filter(owner=user_id)
     return render(request, "todos/index.html", {
         "username": username,
         "user_id": user_id,
@@ -85,7 +85,7 @@ def note(request):
     if request.method == "DELETE":
         try:
             data = json.loads(request.body)
-            print(data.get("note_id"))
+            # Note.objects.filter(id=data.get("note_id"), owner=request.session.get("user_id")).delete()
             Note.objects.filter(id=data.get("note_id")).delete()
             return JsonResponse({"success": True}, status=204)
         except:
