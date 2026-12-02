@@ -75,4 +75,10 @@ def note(request):
         except:
             return render(request, "todos/error.html", {"message": "Note creation failed"})
     if request.method == "DELETE":
-        print("hello")
+        try:
+            data = json.loads(request.body)
+            print(data.get("note_id"))
+            Note.objects.filter(id=data.get("note_id")).delete()
+            return JsonResponse({"success": True}, status=204)
+        except:
+            return JsonResponse({"success": False}, status=400)

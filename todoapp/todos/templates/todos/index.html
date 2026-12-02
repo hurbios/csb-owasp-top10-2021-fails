@@ -2,7 +2,12 @@
 <h1>Todo list</h1>
 <ul>
     {% for note in notes %}
-        <li>{{ note.note }} ({{ note.created_at }})</li>
+        <li>
+            {{ note.note }} ({{ note.created_at }})
+            <button onclick='deleteNote("{{ note.id }}")'>
+                Delete
+            </button>
+        </li>
     {% endfor %}
 </ul>
 <form action={% url 'note' %} method="POST">
@@ -11,3 +16,29 @@
     <input type="text" id="note" name="note"></input>
     <button type="submit">Add note</button>
 </form>
+
+
+<script>
+    async function deleteNote(noteId) {
+        try {
+            confirm('Delete this note?')
+            const res = await fetch('{% url "note" %}', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({note_id: noteId})
+            })
+            
+            if (!res.ok) {
+                window.alert('Note deletion failed!')
+            }
+
+            window.location.reload()
+        } catch (err) {
+            console.error(err)
+            console.error('err')
+        }
+    }
+</script>
