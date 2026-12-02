@@ -1,10 +1,9 @@
 import json
 import datetime
-from django.http import HttpResponse
+from django.db import IntegrityError
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
-from django.views.decorators.http import require_GET, require_POST
-# from django.template import loader
+from django.views.decorators.http import require_GET, require_http_methods
 from .models import User, Note
 
 # from django.contrib.auth import get_user_model
@@ -35,34 +34,43 @@ def logout(request):
     request.session.flush()
     return redirect("index")
     
-
+@require_http_methods(["GET", "POST"])
 def login(request):
     if request.method == "GET":
-        context = {}
-        return render(request, 'todos/login.html', context)
+        return render(request, 'todos/login.html')
     if request.method == "POST":
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-        user = User.objects.get(username=username)
-        if (user and user.password == password):
+        try:
+            username = request.POST.get("username")
+            password = request.POST.get("password")
+            user = User.objects.get(username=username, password=password)
             request.session["user_id"] = user.id
             request.session["username"] = user.username
             return redirect("index")
-        return JsonResponse({"success": False}, status=400)
+        except:
+            return render(request, "todos/error.html", {"message": "Incorrect credentials"})
 
+@require_http_methods(["GET", "POST"])
 def new_user(request):
     if request.method == "GET":
         return render(request, 'todos/create_new_user.html')
     if request.method == "POST":
-        data = json.loads(request.body)
-        username = data.get("username")
-        password = data.get("password")
-        if(username and password):
-            User.objects.create(username = username, password = password)
-            return JsonResponse({"success": True}, status=201)
-            
-        return JsonResponse({"success": False}, status=400)
+        try:
+            data = json.loads(request.body)
+            username = data.get("username")
+            password = data.get("password")
+            if(username and password):
+                if User.objects.filter(username=username).exists():
+                    raise IntegrityError(f"User {username} already exists")
+                User.objects.create(username = username, password = password)
+                return JsonResponse({"success": True}, status=201)
+            return JsonResponse({"success": False}, status=400)
+        except IntegrityError as e:
+            print(e)
+            return JsonResponse({"success": False, "message": str(e)}, status=409)
+        except:
+            return JsonResponse({"success": False}, status=500)
 
+@require_http_methods(["DELETE", "POST"])
 def note(request):
     if request.method == "POST":
         try:
