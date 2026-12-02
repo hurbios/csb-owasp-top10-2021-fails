@@ -3,7 +3,7 @@
 <ul>
     {% for note in notes %}
         <li>
-            {{ note.note }} ({{ note.created_at }})
+            {{ note.note|safe }} ({{ note.created_at }})
             <button onclick='deleteNote("{{ note.id }}")'>
                 Delete
             </button>
