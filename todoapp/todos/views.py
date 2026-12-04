@@ -5,7 +5,8 @@ from django.db import IntegrityError
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_http_methods
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, password_validation
+from django.core.exceptions import ValidationError
 # Fix for flaw 2 (A02_2021-Cryptographic_Failures)
 # from django.contrib.auth.models import User
 #
@@ -78,6 +79,9 @@ def new_user(request):
             if(username and password):
                 if User.objects.filter(username=username).exists():
                     raise IntegrityError(f"User {username} already exists")
+                # Fix for flaw 4 (A07_2021-Identification_and_Authentication_Failures)
+                # password_validation.validate_password(password, user=User(username=username))
+                
                 # Fix for flaw 2 (A02_2021-Cryptographic_Failures)
                 # User.objects.create_user(username = username, password = password)
                 #
@@ -88,6 +92,9 @@ def new_user(request):
         except IntegrityError as e:
             print(e)
             return JsonResponse({"success": False, "message": str(e)}, status=409)
+        except ValidationError as e:
+            print(e)
+            return JsonResponse({"success": False, "message": str(e)}, status=400)
         except:
             return JsonResponse({"success": False}, status=500)
 
