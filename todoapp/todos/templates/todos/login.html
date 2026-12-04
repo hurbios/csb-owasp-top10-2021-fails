@@ -1,5 +1,5 @@
 <h1>Login</h1>
-<form action={% url 'login' %} method="POST">
+<form action={% url 'login_view' %} method="POST">
     {% csrf_token %}
     <Label for="username">Username: </Label><br />
     <input type="text" id="username" name="username"></input><br />
@@ -7,4 +7,4 @@
     <input type="password" id="password" name="password"></input><br />
     <button type="submit">Login</button>
 </form>
-<a href="/todos/new-user">Create a new user</a>
+<a href={% url 'new_user' %}>Create a new user</a>

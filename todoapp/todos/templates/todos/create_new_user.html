@@ -9,7 +9,7 @@
     <input type='password' id='retypePassword'></input><br />
     <button type='submit'>Create user</button>
 </form>
-<a href="/todos/login">Go to Login</a>
+<a href={% url 'login_view' %}>Go to Login</a>
 
 
 <script>
@@ -36,7 +36,7 @@
         try {
             const { retypedPassword, ...jsonBody } = data
 
-            const res = await fetch('/todos/new-user', {
+            const res = await fetch('{% url "new_user" %}', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -51,7 +51,7 @@
 
             createrUserForm.reset()
 
-            window.location.href = '/todos/login'
+            window.location.href = '{% url "login_view" %}'
 
         } catch (err) {
             console.error(err)

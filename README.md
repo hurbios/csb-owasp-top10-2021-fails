@@ -38,3 +38,4 @@ The app starts in http://127.0.0.1:8000/todos/
 Links:
 - django tutorial: https://docs.djangoproject.com/en/3.1/intro/tutorial01/
 - OWASP top 10:2021: https://top10.owasp.org/2021/
+- About Django password hashing: https://docs.djangoproject.com/en/6.1/topics/auth/passwords/#how-django-stores-passwords

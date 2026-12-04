@@ -5,20 +5,32 @@ from django.db import IntegrityError
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_http_methods
-from .models import User, Note
+from django.contrib.auth import authenticate, login
+# Fix for flaw 2 (A02_2021-Cryptographic_Failures)
+# from django.contrib.auth.models import User
+#
+# !!! Also comment next line for the flaw 2 fix
+from .models import User
+from .models import Note
 
 ALLOWED_HTML_TAGS={"b", "i", "strong", "p", "br", "hr", "ul", "li"}
 
 @require_GET
-def index(request):
+def index_view(request):
+    # Fix for flaw 2 (A02_2021-Cryptographic_Failures)
+    # if(request.user is None or not request.user.is_authenticated):
+    #     return redirect("login_view")
+    # user_id = request.user.id
+    # username = request.user.username
+    # 
+    # !!! Also comment next 4 lines for the flaw 2 fix
     user_id = request.session.get("user_id")
     username = request.session.get("username")
-
     if(not user_id or not username):
-        return redirect("login")
+        return redirect("login_view")
 
     notes=Note.objects.filter(owner=user_id)
-    # Fix for vulnerability 3 (A03_2021-Injection)
+    # Fix for flaw 3 (A03_2021-Injection)
     # for note in notes:
     #     note.note = nh3.clean_text(note.note, tags=ALLOWED_HTML_TAGS)
     return render(request, "todos/index.html", {
@@ -28,22 +40,29 @@ def index(request):
     })
 
 @require_GET
-def logout(request):
+def logout_view(request):
     request.session.flush()
-    return redirect("index")
+    return redirect("index_view")
     
 @require_http_methods(["GET", "POST"])
-def login(request):
+def login_view(request):
     if request.method == "GET":
         return render(request, 'todos/login.html')
     if request.method == "POST":
         try:
             username = request.POST.get("username")
             password = request.POST.get("password")
+            # Fix for flaw 2 (A02_2021-Cryptographic_Failures)
+            # user = authenticate(request=request, username=username, password=password)
+            # if user is None:
+            #     raise Exception("Incorrect credentials")
+            # login(request, user)
+            #
+            # !!! Also comment next 3 lines for the flaw 2 fix
             user = User.objects.get(username=username, password=password)
             request.session["user_id"] = user.id
             request.session["username"] = user.username
-            return redirect("index")
+            return redirect("index_view")
         except:
             return render(request, "todos/error.html", {"message": "Incorrect credentials"})
 
@@ -59,6 +78,10 @@ def new_user(request):
             if(username and password):
                 if User.objects.filter(username=username).exists():
                     raise IntegrityError(f"User {username} already exists")
+                # Fix for flaw 2 (A02_2021-Cryptographic_Failures)
+                # User.objects.create_user(username = username, password = password)
+                #
+                # !!! Also comment next line for the flaw 2 fix
                 User.objects.create(username = username, password = password)
                 return JsonResponse({"success": True}, status=201)
             return JsonResponse({"success": False}, status=400)
@@ -73,13 +96,20 @@ def note(request):
     if request.method == "POST":
         try:
             note = request.POST.get("note")
+            # Fix for flaw 2 (A02_2021-Cryptographic_Failures)
+            # if(request.user is None or not request.user.is_authenticated):
+            #     raise Exception("Not authenticated")
+            # user = request.user
+            #
+            # !!! Also comment next 3 lines for the flaw 2 fix
             user = User.objects.get(id=request.session.get("user_id"))
             if not user:
                 raise Exception("Not authenticated")
-            # Fix for vulnerability 3 (A03_2021-Injection)
+            
+            # Fix for flaw 3 (A03_2021-Injection)
             # note = nh3.clean_text(note, tags=ALLOWED_HTML_TAGS)
             Note.objects.create(note=note, owner=user, created_at=datetime.datetime.now())
-            return redirect("index")
+            return redirect("index_view")
         except:
             return render(request, "todos/error.html", {"message": "Note creation failed"})
     if request.method == "DELETE":
@@ -89,4 +119,4 @@ def note(request):
             Note.objects.filter(id=data.get("note_id")).delete()
             return JsonResponse({"success": True}, status=204)
         except:
-            return JsonResponse({"success": False}, status=400)
+            return JsonResponse({"success": False}, status=403)
