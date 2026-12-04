@@ -1,0 +1,4 @@
+<a href={% url 'logout_view' %}>Logout {{ request.session.username }} ({{ request.session.user_id }})</a>
+<h1>Error</h1>
+<p>{{ message }}</p>
+<a href={% url 'index_view' %}>Return to note list</a>

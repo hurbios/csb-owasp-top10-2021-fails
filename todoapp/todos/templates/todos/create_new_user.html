@@ -1,0 +1,61 @@
+<h1>Login</h1>
+<form name='createrUserForm'>
+    {% csrf_token %}
+    <Label for='username'>Username: </Label><br />
+    <input type='text' id='username'></input><br />
+    <Label for='password'>Password: </Label><br />
+    <input type='password' id='password'></input><br />
+    <Label for='retypePassword'>Retype Password: </Label><br />
+    <input type='password' id='retypePassword'></input><br />
+    <button type='submit'>Create user</button>
+</form>
+<a href={% url 'login_view' %}>Go to Login</a>
+
+
+<script>
+    const createrUserForm = document.forms.createrUserForm
+    createrUserForm.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        const {
+            username, 
+            password, 
+            retypePassword, 
+            csrfmiddlewaretoken
+        } = e.target.elements;
+        const data = {
+            username: username.value,
+            password: password.value,
+            retypedPassword: retypePassword.value,
+        }
+
+        if(data.password !== data.retypedPassword) {
+            window.alert('Passwords must match!')
+            return
+        }
+
+        try {
+            const { retypedPassword, ...jsonBody } = data
+
+            const res = await fetch('{% url "new_user" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfmiddlewaretoken.value
+                },
+                body: JSON.stringify(jsonBody)
+            })
+            
+            if (!res.ok) {
+                window.alert(`User creation failed!`)
+            }
+
+            createrUserForm.reset()
+
+            window.location.href = '{% url "login_view" %}'
+
+        } catch (err) {
+            console.error(err)
+            console.error('err')
+        }
+    })
+</script>
