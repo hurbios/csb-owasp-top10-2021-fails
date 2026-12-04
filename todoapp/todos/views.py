@@ -1,11 +1,13 @@
 import json
 import datetime
+import nh3
 from django.db import IntegrityError
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_http_methods
 from .models import User, Note
 
+ALLOWED_HTML_TAGS={"b", "i", "strong", "p", "br", "hr", "ul", "li"}
 
 @require_GET
 def index(request):
@@ -17,9 +19,8 @@ def index(request):
 
     notes=Note.objects.filter(owner=user_id)
     # Fix for vulnerability 3 (A03_2021-Injection)
-    # import nh3
     # for note in notes:
-    #     note.note = nh3.clean_text(note.note, tags={"b", "i", "strong", "p", "br", "hr", "ul", "li"})
+    #     note.note = nh3.clean_text(note.note, tags=ALLOWED_HTML_TAGS)
     return render(request, "todos/index.html", {
         "username": username,
         "user_id": user_id,
@@ -76,8 +77,7 @@ def note(request):
             if not user:
                 raise Exception("Not authenticated")
             # Fix for vulnerability 3 (A03_2021-Injection)
-            # import nh3
-            # note = nh3.clean_text(note, tags={"b", "i", "strong", "p", "br", "hr", "ul", "li"})
+            # note = nh3.clean_text(note, tags=ALLOWED_HTML_TAGS)
             Note.objects.create(note=note, owner=user, created_at=datetime.datetime.now())
             return redirect("index")
         except:
