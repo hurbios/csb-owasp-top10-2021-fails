@@ -11,7 +11,7 @@ This app is a django app created with help of django tutorial documentation.
 3. Install dependencies: `pip install nh3` and django if not installed `python -m pip install Django`
 4. Navigate to todoapp directory: `cd todoapp`
 5. Do db migrations: `python manage.py migrate`
-6. Run the server: `python manage.py runserver` (The app can be found from http://127.0.0.1:8000/todos/)
+6. Run the server: `python manage.py runserver` (The app can be found from http://localhost:8000/todos/)
 7. Stop the server: `CTRL-C`
 8. Deactivate the virtual environment: `deactivate`
 
@@ -23,8 +23,8 @@ This app is a django app created with help of django tutorial documentation.
 ### To run the dev server:
 - `python manage.py runserver`
 - The server starts on port 8000 by default.
-- The app starts in http://127.0.0.1:8000/todos/
-- The admin console starts in http://127.0.0.1:8000/admin/
+- The app starts in http://localhost:8000/todos/
+- The admin console starts in http://localhost:8000/admin/
 
 ### To create a superuser
 - `python manage.py createsuperuser`
