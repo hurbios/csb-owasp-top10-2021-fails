@@ -16,6 +16,10 @@ def index(request):
         return redirect("login")
 
     notes=Note.objects.filter(owner=user_id)
+    # Fix for vulnerability 3 (A03_2021-Injection)
+    # import nh3
+    # for note in notes:
+    #     note.note = nh3.clean_text(note.note, tags={"b", "i", "strong", "p", "br", "hr", "ul", "li"})
     return render(request, "todos/index.html", {
         "username": username,
         "user_id": user_id,
@@ -71,6 +75,9 @@ def note(request):
             user = User.objects.get(id=request.session.get("user_id"))
             if not user:
                 raise Exception("Not authenticated")
+            # Fix for vulnerability 3 (A03_2021-Injection)
+            # import nh3
+            # note = nh3.clean_text(note, tags={"b", "i", "strong", "p", "br", "hr", "ul", "li"})
             Note.objects.create(note=note, owner=user, created_at=datetime.datetime.now())
             return redirect("index")
         except:

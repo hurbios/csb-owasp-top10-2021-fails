@@ -1,11 +1,14 @@
-# csb2025-owasp-fails
-Learning project containing owasp top10 fails on purpose
+# csb2021-owasp-fails
+Learning project containing OWASP 2021 top10 fails on purpose
 
 This app is a django app created with help of django tutorial documentation.
 
 (Created django app with `python manage.py startapp todoapp`)
 
 ## Commands
+Install dependencies:
+`pip install nh3`
+
 DB migrations are made by running:
 1. `python manage.py makemigrations`
 2. `python manage.py migrate`
