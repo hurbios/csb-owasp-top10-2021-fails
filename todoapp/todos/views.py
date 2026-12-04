@@ -115,7 +115,20 @@ def note(request):
     if request.method == "DELETE":
         try:
             data = json.loads(request.body)
-            # Note.objects.filter(id=data.get("note_id"), owner=request.session.get("user_id")).delete()
+            # Fix for flaw 2 (A02_2021-Cryptographic_Failures) this is just added for flaw 1 compatibility
+            # if(request.user is None or not request.user.is_authenticated):
+            #     raise Exception("Not authenticated")
+            # user_id = request.user.id
+            #
+            # !!! Also comment next line for the flaw 2 fix
+            user_id = request.session.get("user_id")
+            
+            # Fix for flaw 1 (A01_2021-Broken_Access_Control)
+            # if(not user_id):
+            #     raise Exception("Not authenticated")
+            # Note.objects.filter(id=data.get("note_id"), owner=user_id).delete()
+            #
+            # !!! Also comment next line for the flaw 1 fix
             Note.objects.filter(id=data.get("note_id")).delete()
             return JsonResponse({"success": True}, status=204)
         except:
