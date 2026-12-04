@@ -40,6 +40,7 @@ This app is a django app created with help of django tutorial documentation.
     - Logout
 - Note listing
 - Note creation
+- Note deletion
 
 
 ## Links:
