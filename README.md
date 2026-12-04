@@ -22,9 +22,9 @@ This app is a django app created with help of django tutorial documentation.
 
 ### To run the dev server:
 - `python manage.py runserver`
-The server starts on port 8000 by default.
-The app starts in http://127.0.0.1:8000/todos/
-The admin console starts in http://127.0.0.1:8000/admin/
+- The server starts on port 8000 by default.
+- The app starts in http://127.0.0.1:8000/todos/
+- The admin console starts in http://127.0.0.1:8000/admin/
 
 ### To create a superuser
 - `python manage.py createsuperuser`
