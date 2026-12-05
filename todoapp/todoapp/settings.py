@@ -126,6 +126,7 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Fix for flaw 5 (A09_2021-Security_Logging_and_Monitoring_Failures)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
